@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyPlayer Career Archive (2K13–Present)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: { 850: '#151e2e', 900: '#0f172a', 950: '#090d16' },
+            brand: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #090d16; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .tab-btn.active { border-bottom: 2px solid #f97316; color: #fb923c; background: rgba(249,115,22,0.08); }
+    .season-pill.active { background: #f97316; color: #090d16; font-weight: 700; }
+    .season-pill-alltime.active { background: #10b981; color: #090d16; font-weight: 800; box-shadow: 0 0 12px rgba(16,185,129,0.25); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg shadow-brand-500/20">
+          2K
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white leading-tight">MyPlayer Career Archive</h1>
+          <p class="text-xs text-slate-400">2K13 – 2K17 &amp; Beyond &bull; <span id="save-status" class="text-emerald-400">Ready</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openCloudModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <span>&#9729;&#65039;</span> <span id="cloud-btn-label">Cloud Sync</span>
+        </button>
+        <button onclick="exportJSON()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Export JSON
+        </button>
+        <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Import JSON
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button onclick="saveAll(true)" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand-500 hover:bg-brand-400 text-slate-950 transition shadow-md shadow-brand-500/20">
+          &#128190; Save Changes
+        </button>
+      </div>
+    </div>
+
+    <!-- NAV TABS -->
+    <nav class="max-w-[1440px] mx-auto px-4 flex overflow-x-auto gap-1 border-t border-slate-800/60">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn active px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Dashboard</button>
+      <button onclick="switchTab('eras')" data-tab="eras" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Game Eras <span id="badge-eras" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchTab('seasons')" data-tab="seasons" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Season Logs <span id="badge-seasons" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchTab('splits')" data-tab="splits" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Split Stats <span id="badge-splits" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchTab('matchups')" data-tab="matchups" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Matchups <span id="badge-matchups" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchTab('rosters')" data-tab="rosters" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Past Rosters <span id="badge-rosters" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+      <button onclick="switchTab('accolades')" data-tab="accolades" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-white whitespace-nowrap transition">Accolades <span id="badge-accolades" class="ml-1 text-[11px] bg-slate-800 px-1.5 py-0.5 rounded-full">0</span></button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-6">
+
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpi-cards"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-white">Career Scoring &amp; Playmaking Progression</h2>
+            <span class="text-xs text-slate-400">Regular Season Averages</span>
+          </div>
+          <div class="h-64"><canvas id="careerChart"></canvas></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <h2 class="font-bold text-white mb-4">All-Time Shooting Efficiency</h2>
+            <div id="efficiency-bars" class="space-y-4"></div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 grid grid-cols-2 gap-3 text-center">
+            <div class="bg-slate-950 rounded-lg p-3">
+              <div class="text-xs text-slate-400">Total Games</div>
+              <div id="dash-gp" class="text-xl font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-950 rounded-lg p-3">
+              <div class="text-xs text-slate-400">Total Awards</div>
+              <div id="dash-awards" class="text-xl font-bold text-brand-400 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GAME ERAS -->
+    <section id="tab-eras" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Game Eras &amp; Builds</h2>
+          <p class="text-sm text-slate-400">Track how your MyPlayer evolved across each NBA 2K title.</p>
+        </div>
+        <button onclick="openEraModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Era</button>
+      </div>
+      <div id="eras-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. SEASON LOGS -->
+    <section id="tab-seasons" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Season Logs</h2>
+          <p class="text-sm text-slate-400">Enter counting totals; averages and True Shooting % calculate automatically.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="filter-season-type" onchange="renderSeasons()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            <option value="All">All Types</option>
+            <option value="Regular Season">Regular Season</option>
+            <option value="Playoffs">Playoffs</option>
+          </select>
+          <button onclick="openSeasonModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Season</button>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-sm text-left whitespace-nowrap">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+            <tr>
+              <th class="px-3 py-3">Season</th>
+              <th class="px-3 py-3">Team</th>
+              <th class="px-3 py-3">Type</th>
+              <th class="px-3 py-3 text-right">GP</th>
+              <th class="px-3 py-3 text-right">PPG</th>
+              <th class="px-3 py-3 text-right">RPG</th>
+              <th class="px-3 py-3 text-right">APG</th>
+              <th class="px-3 py-3 text-right">SPG</th>
+              <th class="px-3 py-3 text-right">BPG</th>
+              <th class="px-3 py-3 text-right">FG%</th>
+              <th class="px-3 py-3 text-right">3P%</th>
+              <th class="px-3 py-3 text-right">FT%</th>
+              <th class="px-3 py-3 text-right">TS%</th>
+              <th class="px-3 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="seasons-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. SPLIT STATS (SEASON-TABBED + ALL-TIME CAREER SPLITS) -->
+    <section id="tab-splits" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">2K Split Stats (By Season)</h2>
+          <p class="text-sm text-slate-400">Select a season tab or view your auto-aggregated <strong>All-Time Career Splits</strong>. Enter FG%, 3PT%, and FT% directly like 2K (e.g., <code>.521</code> or <code>52.1</code>).</p>
+        </div>
+        <button onclick="openAddSplitSeasonModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Season Tab</button>
+      </div>
+
+      <!-- Season Pills Bar -->
+      <div id="split-season-tabs" class="flex flex-wrap items-center gap-2 bg-slate-900 p-2 rounded-xl border border-slate-800"></div>
+
+      <!-- Active Season Splits Content -->
+      <div id="split-season-content" class="space-y-6"></div>
+    </section>
+
+    <!-- 5. MATCHUPS -->
+    <section id="tab-matchups" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Matchups (vs Teams &amp; Stars)</h2>
+          <p class="text-sm text-slate-400">Track head-to-head stats against rival teams and superstar players.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="filter-matchup-type" onchange="renderMatchups()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+            <option value="All">All Matchups</option>
+            <option value="Team">vs Teams</option>
+            <option value="Star">vs Stars</option>
+          </select>
+          <button onclick="openMatchupModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Matchup</button>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-sm text-left whitespace-nowrap">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+            <tr>
+              <th class="px-3 py-3">Era</th>
+              <th class="px-3 py-3">Type</th>
+              <th class="px-3 py-3">Opponent</th>
+              <th class="px-3 py-3">W-L</th>
+              <th class="px-3 py-3 text-right">GP</th>
+              <th class="px-3 py-3 text-right">PPG</th>
+              <th class="px-3 py-3 text-right">RPG</th>
+              <th class="px-3 py-3 text-right">APG</th>
+              <th class="px-3 py-3 text-right">FG%</th>
+              <th class="px-3 py-3 text-right">3P%</th>
+              <th class="px-3 py-3">Notes</th>
+              <th class="px-3 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="matchups-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. PAST ROSTERS -->
+    <section id="tab-rosters" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Past Rosters</h2>
+          <p class="text-sm text-slate-400">Add, edit, or remove teammates from each 2K season.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="filter-roster-era" onchange="renderRosters()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+          <button onclick="openRosterModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Player</button>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-sm text-left whitespace-nowrap">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+            <tr>
+              <th class="px-3 py-3">Era / Season</th>
+              <th class="px-3 py-3">Team</th>
+              <th class="px-3 py-3">Player</th>
+              <th class="px-3 py-3">Pos</th>
+              <th class="px-3 py-3 text-right">OVR</th>
+              <th class="px-3 py-3">Role</th>
+              <th class="px-3 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rosters-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. ACCOLADES -->
+    <section id="tab-accolades" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Accolades &amp; Milestones</h2>
+          <p class="text-sm text-slate-400">Championships, MVPs, All-NBA teams, and signature shoes.</p>
+        </div>
+        <button onclick="openAccoladeModal()" class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm rounded-lg transition">+ Add Accolade</button>
+      </div>
+      <div id="accolades-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- GENERIC MODAL CONTAINER -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-lg font-bold text-white">Edit</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-emerald-500 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-lg shadow-xl transition-opacity duration-300 opacity-0 pointer-events-none z-50"></div>
+
+  <!-- NBA TEAM DATALIST -->
+  <datalist id="nba-teams-list"></datalist>
+
+  <script>
+    // ====== 30 NBA TEAMS METADATA ======
+    const NBA_TEAMS = [
+      { name: "Atlanta Hawks", abbr: "ATL", bg: "#E03A3E", fg: "#fff" },
+      { name: "Boston Celtics", abbr: "BOS", bg: "#007A33", fg: "#fff" },
+      { name: "Brooklyn Nets", abbr: "BKN", bg: "#000000", fg: "#fff" },
+      { name: "Charlotte Hornets", abbr: "CHA", bg: "#1D1160", fg: "#00788C" },
+      { name: "Chicago Bulls", abbr: "CHI", bg: "#CE1141", fg: "#fff" },
+      { name: "Cleveland Cavaliers", abbr: "CLE", bg: "#860038", fg: "#FDBB30" },
+      { name: "Dallas Mavericks", abbr: "DAL", bg: "#00538C", fg: "#fff" },
+      { name: "Denver Nuggets", abbr: "DEN", bg: "#0E2240", fg: "#FEC524" },
+      { name: "Detroit Pistons", abbr: "DET", bg: "#C8102E", fg: "#fff" },
+      { name: "Golden State Warriors", abbr: "GSW", bg: "#1D428A", fg: "#FFC72C" },
+      { name: "Houston Rockets", abbr: "HOU", bg: "#CE1141", fg: "#fff" },
+      { name: "Indiana Pacers", abbr: "IND", bg: "#002D62", fg: "#FDBB30" },
+      { name: "LA Clippers", abbr: "LAC", bg: "#C8102E", fg: "#fff" },
+      { name: "Los Angeles Lakers", abbr: "LAL", bg: "#552583", fg: "#FDB927" },
+      { name: "Memphis Grizzlies", abbr: "MEM", bg: "#5D76A9", fg: "#fff" },
+      { name: "Miami Heat", abbr: "MIA", bg: "#98002E", fg: "#F9A01B" },
+      { name: "Milwaukee Bucks", abbr: "MIL", bg: "#00471B", fg: "#EEE1C6" },
+      { name: "Minnesota Timberwolves", abbr: "MIN", bg: "#0C2340", fg: "#78BE20" },
+      { name: "New Orleans Pelicans", abbr: "NOP", bg: "#0C2340", fg: "#C8102E" },
+      { name: "New York Knicks", abbr: "NYK", bg: "#006BB6", fg: "#F58426" },
+      { name: "Oklahoma City Thunder", abbr: "OKC", bg: "#007AC1", fg: "#EF3B24" },
+      { name: "Orlando Magic", abbr: "ORL", bg: "#0077C0", fg: "#fff" },
+      { name: "Philadelphia 76ers", abbr: "PHI", bg: "#006BB6", fg: "#ED174C" },
+      { name: "Phoenix Suns", abbr: "PHX", bg: "#1D1160", fg: "#E56020" },
+      { name: "Portland Trail Blazers", abbr: "POR", bg: "#E03A3E", fg: "#fff" },
+      { name: "Sacramento Kings", abbr: "SAC", bg: "#5A2D81", fg: "#fff" },
+      { name: "San Antonio Spurs", abbr: "SAS", bg: "#000000", fg: "#C4CED4" },
+      { name: "Toronto Raptors", abbr: "TOR", bg: "#CE1141", fg: "#fff" },
+      { name: "Utah Jazz", abbr: "UTA", bg: "#002B5C", fg: "#F9A01B" },
+      { name: "Washington Wizards", abbr: "WAS", bg: "#002B5C", fg: "#E31837" }
+    ];
+
+    const SPLIT_GROUPS = [
+      { id: "location", title: "Home / Away", labels: ["Home", "Away"] },
+      { id: "result", title: "Wins / Losses", labels: ["Wins", "Losses"] },
+      { id: "allstar", title: "All-Star Break", labels: ["Before All-Star Break", "After All-Star Break"] },
+      { id: "role", title: "Starting Role", labels: ["As a Starter", "Off the Bench"] },
+      { id: "months", title: "Regular Season Months", labels: ["October", "November", "December", "January", "February", "March", "April"] },
+      { id: "teams", title: "vs. Every NBA Team", labels: NBA_TEAMS.map(t => t.name) }
+    ];
+
+    const ALL_TIME_ID = '__ALL_TIME__';
+
+    // ====== HELPERS ======
+    function renderTeamBadge(teamName) {
+      if (!teamName) return '';
+      const t = NBA_TEAMS.find(x => x.name.toLowerCase() === teamName.toLowerCase() || x.abbr.toLowerCase() === teamName.toLowerCase());
+      if (!t) return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-200 mr-1.5">${teamName.slice(0,3).toUpperCase()}</span>`;
+      return `<span class="inline-flex items-center justify-center w-8 h-5 rounded text-[10px] font-black mr-1.5 border border-white/10" style="background:${t.bg};color:${t.fg}">${t.abbr}</span>`;
+    }
+
+    function blankStatRow() {
+      return { gp: 0, w: 0, l: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, fgPct: 0, tpPct: 0, ftPct: 0 };
+    }
+
+    // Accepts both 2K decimal format (.521 -> 52.1) and standard percentage format (52.1 -> 52.1)
+    function normalizePct(val) {
+      const n = parseFloat(val);
+      if (isNaN(n) || n <= 0) return 0;
+      if (n <= 1.0) return +(n * 100).toFixed(1);
+      return +Math.min(100, n).toFixed(1);
+    }
+
+    function formatDirectPct(val) {
+      const n = parseFloat(val);
+      if (isNaN(n) || n <= 0) return '0.0%';
+      return n.toFixed(1) + '%';
+    }
+
+    // Safely resolve direct percentage from row (supports legacy fgm/fga fallback if imported)
+    function resolveRowPct(row, pctKey, madeKey, attKey) {
+      if (row && typeof row[pctKey] === 'number' && row[pctKey] > 0) return row[pctKey];
+      if (row && row[attKey] > 0) return +((row[madeKey] / row[attKey]) * 100).toFixed(1);
+      return 0;
+    }
+
+    function createBlankSplitSeason(seasonName) {
+      const data = {};
+      SPLIT_GROUPS.forEach(g => {
+        data[g.id] = {};
+        g.labels.forEach(lbl => { data[g.id][lbl] = blankStatRow(); });
+      });
+      return { id: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name: seasonName, data };
+    }
+
+    function avg(num, den, dec = 1) { return den > 0 ? (num / den).toFixed(dec) : '0.0'; }
+    function pct(num, den) { return den > 0 ? ((num / den) * 100).toFixed(1) + '%' : '0.0%'; }
+    function tsPct(pts, fga, fta) {
+      const denom = 2 * (fga + 0.44 * fta);
+      return denom > 0 ? ((pts / denom) * 100).toFixed(1) + '%' : '0.0%';
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 font-bold text-sm px-4 py-2.5 rounded-lg shadow-xl transition-opacity duration-300 z-50 ${isError ? 'bg-red-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
+      el.style.opacity = '1';
+      setTimeout(() => { el.style.opacity = '0'; }, 2800);
+    }
+
+    // Aggregate counting totals and compute GP-weighted FG%, 3PT%, FT% across all individual seasons
+    function computeAllTimeSplits() {
+      const agg = {};
+      SPLIT_GROUPS.forEach(g => {
+        agg[g.id] = {};
+        g.labels.forEach(lbl => {
+          const acc = { gp: 0, w: 0, l: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, fgWSum: 0, fgW: 0, tpWSum: 0, tpW: 0, ftWSum: 0, ftW: 0 };
+          state.splitSeasons.forEach(season => {
+            const r = season.data && season.data[g.id] ? season.data[g.id][lbl] : null;
+            if (!r) return;
+            const gp = +r.gp || 0;
+            acc.gp += gp;
+            acc.w += +r.w || 0;
+            acc.l += +r.l || 0;
+            acc.pts += +r.pts || 0;
+            acc.reb += +r.reb || 0;
+            acc.ast += +r.ast || 0;
+            acc.stl += +r.stl || 0;
+            acc.blk += +r.blk || 0;
+            acc.tov += +r.tov || 0;
+            const fgp = resolveRowPct(r, 'fgPct', 'fgm', 'fga');
+            const tpp = resolveRowPct(r, 'tpPct', 'tpm', 'tpa');
+            const ftp = resolveRowPct(r, 'ftPct', 'ftm', 'fta');
+            if (gp > 0 && fgp > 0) { acc.fgWSum += fgp * gp; acc.fgW += gp; }
+            if (gp > 0 && tpp > 0) { acc.tpWSum += tpp * gp; acc.tpW += gp; }
+            if (gp > 0 && ftp > 0) { acc.ftWSum += ftp * gp; acc.ftW += gp; }
+          });
+          agg[g.id][lbl] = {
+            gp: acc.gp, w: acc.w, l: acc.l, pts: acc.pts, reb: acc.reb, ast: acc.ast, stl: acc.stl, blk: acc.blk, tov: acc.tov,
+            fgPct: acc.fgW > 0 ? acc.fgWSum / acc.fgW : 0,
+            tpPct: acc.tpW > 0 ? acc.tpWSum / acc.tpW : 0,
+            ftPct: acc.ftW > 0 ? acc.ftWSum / acc.ftW : 0
+          };
+        });
+      });
+      return agg;
+    }
+
+    // ====== DEFAULT STATE ======
+    const DEFAULT_STATE = {
+      cloudUrl: '',
+      eras: [
+        { id: '2k13', title: 'NBA 2K13', build: 'Athletic PG', pos: 'PG', hw: `6'3" / 195 lbs`, ovr: 99, team: 'Oklahoma City Thunder', notes: 'Before archetype caps; unlimited upgrades' },
+        { id: '2k17', title: 'NBA 2K17', build: 'Point Forward SF', pos: 'SF', hw: `6'8" / 215 lbs`, ovr: 95, team: 'New Orleans Pelicans', notes: 'Orange Juice duo with Justice Young' }
+      ],
+      seasons: [
+        { id: 's1', eraId: '2k13', name: '2K13 - Year 1 (2012-13)', type: 'Regular Season', team: 'Oklahoma City Thunder', record: '60-22', gp: 80, pts: 1960, reb: 416, ast: 656, stl: 168, blk: 32, tov: 248, fgm: 740, fga: 1480, tpm: 140, tpa: 360, ftm: 340, fta: 400 },
+        { id: 's2', eraId: '2k17', name: '2K17 - Year 1 (2016-17)', type: 'Regular Season', team: 'New Orleans Pelicans', record: '61-21', gp: 81, pts: 2187, reb: 689, ast: 761, stl: 162, blk: 81, tov: 243, fgm: 825, fga: 1620, tpm: 162, tpa: 415, ftm: 375, fta: 440 }
+      ],
+      splitSeasons: [],
+      matchups: [
+        { id: 'm1', eraId: '2k13', type: 'Team', opponent: 'Miami Heat', wl: '2-0', gp: 2, pts: 64, reb: 14, ast: 18, fgm: 24, fga: 44, tpm: 6, tpa: 12, notes: 'Overtime game winner in Miami' },
+        { id: 'm2', eraId: '2k17', type: 'Star', opponent: 'Stephen Curry', wl: '3-1', gp: 4, pts: 118, reb: 32, ast: 40, fgm: 44, fga: 84, tpm: 12, tpa: 28, notes: 'Western Conference Finals preview' }
+      ],
+      rosters: [
+        { id: 'r1', eraId: '2k13', team: 'Oklahoma City Thunder', player: 'Kevin Durant', pos: 'SF', ovr: 95, role: 'Starter' },
+        { id: 'r2', eraId: '2k13', team: 'Oklahoma City Thunder', player: 'Russell Westbrook', pos: 'PG', ovr: 93, role: 'Starter' },
+        { id: 'r3', eraId: '2k17', team: 'New Orleans Pelicans', player: 'Anthony Davis', pos: 'PF', ovr: 94, role: 'Starter' },
+        { id: 'r4', eraId: '2k17', team: 'New Orleans Pelicans', player: 'Justice Young', pos: 'PG', ovr: 89, role: 'Starter' }
+      ],
+      accolades: [
+        { id: 'a1', eraId: '2k13', title: '2013 NBA Championship', category: 'Championship', year: '2012-13' },
+        { id: 'a2', eraId: '2k17', title: '2017 League MVP', category: 'MVP', year: '2016-17' }
+      ]
+    };
+
+    let state = {};
+    let activeSplitSeasonId = ALL_TIME_ID;
+    let careerChartInstance = null;
+
+    function initSampleSplits() {
+      const s2k13 = createBlankSplitSeason('2K13 - 2012-13');
+      s2k13.data.location['Home'] = { gp: 40, w: 33, l: 7, pts: 1020, reb: 216, ast: 340, stl: 88, blk: 16, tov: 120, fgPct: 51.3, tpPct: 40.5, ftPct: 85.4 };
+      s2k13.data.location['Away'] = { gp: 40, w: 27, l: 13, pts: 940, reb: 200, ast: 316, stl: 80, blk: 16, tov: 128, fgPct: 48.6, tpPct: 37.1, ftPct: 84.6 };
+      const s2k17 = createBlankSplitSeason('2K17 - 2016-17');
+      s2k17.data.role['As a Starter'] = { gp: 81, w: 61, l: 20, pts: 2187, reb: 689, ast: 761, stl: 162, blk: 81, tov: 243, fgPct: 50.9, tpPct: 39.0, ftPct: 85.2 };
+      return [s2k13, s2k17];
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem('myplayer_archive_v4');
+        if (raw) {
+          state = JSON.parse(raw);
+          if (!state.splitSeasons || !state.splitSeasons.length) state.splitSeasons = initSampleSplits();
+        } else {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.splitSeasons = initSampleSplits();
+        }
+      } catch (e) {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state.splitSeasons = initSampleSplits();
+      }
+      if (!activeSplitSeasonId) activeSplitSeasonId = ALL_TIME_ID;
+      updateCloudLabel();
+    }
+
+    async function saveAll(manual = false) {
+      try { localStorage.setItem('myplayer_archive_v4', JSON.stringify(state)); } catch (e) {}
+      const status = document.getElementById('save-status');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      status.textContent = `Saved locally (${timeStr})`;
+      status.className = 'text-emerald-400';
+
+      if (state.cloudUrl) {
+        status.textContent = 'Syncing to Google Sheet...';
+        status.className = 'text-amber-400';
+        try {
+          await fetch(state.cloudUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(state)
+          });
+          status.textContent = `Cloud Saved (${timeStr})`;
+          status.className = 'text-emerald-400';
+          if (manual) showToast(`Saved to Google Sheet at ${timeStr}!`);
+        } catch (err) {
+          status.textContent = 'Local saved (Cloud error)';
+          status.className = 'text-red-400';
+          if (manual) showToast('Saved locally; could not reach Google Sheet.', true);
+        }
+      } else if (manual) {
+        showToast(`Career saved locally at ${timeStr}!`);
+      }
+    }
+
+    async function loadFromCloud(url) {
+      const status = document.getElementById('save-status');
+      status.textContent = 'Loading from Sheet...';
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json && json.eras) {
+          state = json;
+          state.cloudUrl = url;
+          if (!state.splitSeasons || !state.splitSeasons.length) state.splitSeasons = initSampleSplits();
+          activeSplitSeasonId = ALL_TIME_ID;
+          localStorage.setItem('myplayer_archive_v4', JSON.stringify(state));
+          renderAll();
+          updateCloudLabel();
+          showToast('Loaded career data from Google Sheet!');
+        } else {
+          state.cloudUrl = url;
+          localStorage.setItem('myplayer_archive_v4', JSON.stringify(state));
+          updateCloudLabel();
+          await saveAll(true);
+        }
+      } catch (err) {
+        showToast('Could not load from that URL. Check deployment access is "Anyone".', true);
+      }
+    }
+
+    function updateCloudLabel() {
+      document.getElementById('cloud-btn-label').textContent = state.cloudUrl ? 'Cloud Connected' : 'Cloud Sync';
+    }
+
+    // ====== NAVIGATION ======
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+      if (tabId === 'dashboard') renderDashboard();
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+    function closeModal() {
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    // ====== CLOUD MODAL ======
+    function openCloudModal() {
+      openModal('Google Sheets Cloud Sync', `
+        <div class="space-y-4 text-sm text-slate-300">
+          <p>Paste your Google Apps Script <strong>Web App URL</strong> (ends in <code>/exec</code>) to sync your entire MyPlayer archive across your PC, phone, and Google Site.</p>
+          <input id="cloud-url-input" type="url" value="${state.cloudUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs" />
+          <div class="flex justify-end gap-2 pt-2">
+            ${state.cloudUrl ? `<button onclick="disconnectCloud()" class="px-3 py-2 text-xs rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30">Disconnect</button>` : ''}
+            <button onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700">Cancel</button>
+            <button onclick="connectCloud()" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 hover:bg-brand-400 text-slate-950">Connect &amp; Load</button>
+          </div>
+        </div>
+      `);
+    }
+    function connectCloud() {
+      const url = document.getElementById('cloud-url-input').value.trim();
+      if (!url) return showToast('Please enter a valid Web App URL.', true);
+      closeModal();
+      loadFromCloud(url);
+    }
+    function disconnectCloud() {
+      state.cloudUrl = '';
+      updateCloudLabel();
+      saveAll(false);
+      closeModal();
+      showToast('Disconnected from Google Sheet.');
+    }
+
+    // ====== RENDER ALL ======
+    function renderAll() {
+      document.getElementById('badge-eras').textContent = state.eras.length;
+      document.getElementById('badge-seasons').textContent = state.seasons.length;
+      document.getElementById('badge-splits').textContent = state.splitSeasons.length;
+      document.getElementById('badge-matchups').textContent = state.matchups.length;
+      document.getElementById('badge-rosters').textContent = state.rosters.length;
+      document.getElementById('badge-accolades').textContent = state.accolades.length;
+
+      renderDashboard();
+      renderEras();
+      renderSeasons();
+      renderSplits();
+      renderMatchups();
+      renderRosters();
+      renderAccolades();
+    }
+
+    // ====== 1. DASHBOARD ======
+    function renderDashboard() {
+      const reg = state.seasons.filter(s => s.type === 'Regular Season');
+      const tot = reg.reduce((a, s) => {
+        a.gp += +s.gp||0; a.pts += +s.pts||0; a.reb += +s.reb||0; a.ast += +s.ast||0;
+        a.stl += +s.stl||0; a.blk += +s.blk||0; a.fgm += +s.fgm||0; a.fga += +s.fga||0;
+        a.tpm += +s.tpm||0; a.tpa += +s.tpa||0; a.ftm += +s.ftm||0; a.fta += +s.fta||0;
+        return a;
+      }, { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, fgm:0, fga:0, tpm:0, tpa:0, ftm:0, fta:0 });
+
+      const kpis = [
+        { label: 'Career PPG', val: avg(tot.pts, tot.gp), sub: `${tot.pts.toLocaleString()} pts` },
+        { label: 'Career RPG', val: avg(tot.reb, tot.gp), sub: `${tot.reb.toLocaleString()} reb` },
+        { label: 'Career APG', val: avg(tot.ast, tot.gp), sub: `${tot.ast.toLocaleString()} ast` },
+        { label: 'Career SPG', val: avg(tot.stl, tot.gp), sub: `${tot.stl.toLocaleString()} stl` },
+        { label: 'Career BPG', val: avg(tot.blk, tot.gp), sub: `${tot.blk.toLocaleString()} blk` },
+        { label: 'True Shooting', val: tsPct(tot.pts, tot.fga, tot.fta), sub: 'TS% Career' }
+      ];
+      document.getElementById('kpi-cards').innerHTML = kpis.map(k => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400 font-medium">${k.label}</div>
+          <div class="text-2xl font-black text-white mt-1">${k.val}</div>
+          <div class="text-[11px] text-brand-400 mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('dash-gp').textContent = tot.gp;
+      document.getElementById('dash-awards').textContent = state.accolades.length;
+
+      const effs = [
+        { label: 'FG%', num: tot.fgm, den: tot.fga, color: 'bg-brand-500' },
+        { label: '3P%', num: tot.tpm, den: tot.tpa, color: 'bg-sky-400' },
+        { label: 'FT%', num: tot.ftm, den: tot.fta, color: 'bg-emerald-400' }
+      ];
+      document.getElementById('efficiency-bars').innerHTML = effs.map(e => {
+        const p = e.den > 0 ? Math.min(100, (e.num / e.den) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-medium">${e.label}</span><span class="font-bold text-white">${p.toFixed(1)}% (${e.num}/${e.den})</span></div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${e.color} rounded-full" style="width:${p}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const ctx = document.getElementById('careerChart').getContext('2d');
+      if (careerChartInstance) careerChartInstance.destroy();
+      careerChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: reg.map(s => s.name),
+          datasets: [
+            { label: 'PPG', data: reg.map(s => +avg(s.pts, s.gp)), borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', tension: 0.3, fill: true },
+            { label: 'APG', data: reg.map(s => +avg(s.ast, s.gp)), borderColor: '#38bdf8', tension: 0.3 },
+            { label: 'RPG', data: reg.map(s => +avg(s.reb, s.gp)), borderColor: '#34d399', tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    // ====== 2. GAME ERAS ======
+    function renderEras() {
+      document.getElementById('eras-grid').innerHTML = state.eras.map(e => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-brand-400 uppercase tracking-wider">${e.title}</span>
+                <h3 class="text-lg font-bold text-white mt-0.5">${e.build}</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm font-black text-white">${e.ovr} OVR</span>
+            </div>
+            <div class="mt-3 space-y-1.5 text-xs text-slate-300">
+              <div class="flex items-center">${renderTeamBadge(e.team)} <span>${e.team || 'Undrafted'}</span></div>
+              <div><span class="text-slate-500">Position / Size:</span> ${e.pos} &bull; ${e.hw}</div>
+              ${e.notes ? `<div class="text-slate-400 italic pt-1">"${e.notes}"</div>` : ''}
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-slate-800">
+            <button onclick="openEraModal('${e.id}')" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Edit</button>
+            <button onclick="deleteEra('${e.id}')" class="px-2.5 py-1 text-xs rounded bg-red-500/15 hover:bg-red-500/30 text-red-400">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openEraModal(id = null) {
+      const e = id ? state.eras.find(x => x.id === id) : { title: '', build: '', pos: 'PG', hw: '', ovr: 90, team: '', notes: '' };
+      openModal(id ? 'Edit Game Era' : 'Add Game Era', `
+        <form onsubmit="saveEra(event, '${id||''}')" class="grid grid-cols-2 gap-3 text-sm">
+          <div><label class="text-xs text-slate-400">Game Title</label><input id="e-title" required value="${e.title}" placeholder="NBA 2K13" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div><label class="text-xs text-slate-400">Archetype / Build</label><input id="e-build" required value="${e.build}" placeholder="Athletic PG" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div><label class="text-xs text-slate-400">Position</label><select id="e-pos" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">${['PG','SG','SF','PF','C'].map(p=>`<option ${e.pos===p?'selected':''}>${p}</option>`).join('')}</select></div>
+          <div><label class="text-xs text-slate-400">Peak OVR</label><input id="e-ovr" type="number" value="${e.ovr}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div><label class="text-xs text-slate-400">Height / Weight</label><input id="e-hw" value="${e.hw}" placeholder="6'6&quot; / 210 lbs" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div><label class="text-xs text-slate-400">Drafted Team</label><input id="e-team" list="nba-teams-list" value="${e.team}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div class="col-span-2"><label class="text-xs text-slate-400">Era Notes</label><input id="e-notes" value="${e.notes}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div class="col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800 hover:bg-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save Era</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveEra(ev, id) {
+      ev.preventDefault();
+      const obj = {
+        id: id || 'era_' + Date.now(),
+        title: document.getElementById('e-title').value.trim(),
+        build: document.getElementById('e-build').value.trim(),
+        pos: document.getElementById('e-pos').value,
+        ovr: +document.getElementById('e-ovr').value || 0,
+        hw: document.getElementById('e-hw').value.trim(),
+        team: document.getElementById('e-team').value.trim(),
+        notes: document.getElementById('e-notes').value.trim()
+      };
+      if (id) state.eras = state.eras.map(x => x.id === id ? obj : x);
+      else state.eras.push(obj);
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteEra(id) {
+      if (!confirm('Delete this era?')) return;
+      state.eras = state.eras.filter(x => x.id !== id);
+      saveAll(); renderAll();
+    }
+
+    // ====== 3. SEASON LOGS ======
+    function renderSeasons() {
+      const f = document.getElementById('filter-season-type').value;
+      const list = f === 'All' ? state.seasons : state.seasons.filter(s => s.type === f);
+      document.getElementById('seasons-tbody').innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-3 py-2.5 font-medium text-white">${s.name}</td>
+          <td class="px-3 py-2.5">${renderTeamBadge(s.team)}${s.team}</td>
+          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${s.type==='Playoffs'?'bg-purple-500/20 text-purple-300':'bg-slate-800 text-slate-300'}">${s.type}</span></td>
+          <td class="px-3 py-2.5 text-right">${s.gp}</td>
+          <td class="px-3 py-2.5 text-right font-bold text-brand-400">${avg(s.pts,s.gp)}</td>
+          <td class="px-3 py-2.5 text-right">${avg(s.reb,s.gp)}</td>
+          <td class="px-3 py-2.5 text-right">${avg(s.ast,s.gp)}</td>
+          <td class="px-3 py-2.5 text-right">${avg(s.stl,s.gp)}</td>
+          <td class="px-3 py-2.5 text-right">${avg(s.blk,s.gp)}</td>
+          <td class="px-3 py-2.5 text-right">${pct(s.fgm,s.fga)}</td>
+          <td class="px-3 py-2.5 text-right">${pct(s.tpm,s.tpa)}</td>
+          <td class="px-3 py-2.5 text-right">${pct(s.ftm,s.fta)}</td>
+          <td class="px-3 py-2.5 text-right font-semibold text-emerald-400">${tsPct(s.pts,s.fga,s.fta)}</td>
+          <td class="px-3 py-2.5 text-right space-x-1">
+            <button onclick="openSeasonModal('${s.id}')" class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">Edit</button>
+            <button onclick="deleteSeason('${s.id}')" class="px-2 py-1 text-xs rounded bg-red-500/15 text-red-400 hover:bg-red-500/30">Del</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="14" class="text-center py-6 text-slate-500">No seasons logged yet.</td></tr>`;
+    }
+    function openSeasonModal(id = null) {
+      const s = id ? state.seasons.find(x => x.id === id) : { eraId: state.eras[0]?.id||'', name:'', type:'Regular Season', team:'', record:'', gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, tov:0, fgm:0, fga:0, tpm:0, tpa:0, ftm:0, fta:0 };
+      const eraOpts = state.eras.map(e => `<option value="${e.id}" ${s.eraId===e.id?'selected':''}>${e.title} - ${e.build}</option>`).join('');
+      const numField = (lbl, key) => `<div><label class="text-[11px] text-slate-400">${lbl}</label><input id="s-${key}" type="number" value="${s[key]||0}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>`;
+      openModal(id ? 'Edit Season Log' : 'Add Season Log', `
+        <form onsubmit="saveSeason(event, '${id||''}')" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400">Game Era</label><select id="s-era" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${eraOpts}</select></div>
+            <div><label class="text-xs text-slate-400">Season Name</label><input id="s-name" required value="${s.name}" placeholder="2K17 - Year 2" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+            <div><label class="text-xs text-slate-400">Team</label><input id="s-team" list="nba-teams-list" value="${s.team}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+            <div><label class="text-xs text-slate-400">Season Type</label><select id="s-type" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"><option ${s.type==='Regular Season'?'selected':''}>Regular Season</option><option ${s.type==='Playoffs'?'selected':''}>Playoffs</option></select></div>
+          </div>
+          <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-2 border-t border-slate-800">
+            ${numField('GP','gp')}${numField('PTS','pts')}${numField('REB','reb')}${numField('AST','ast')}${numField('STL','stl')}${numField('BLK','blk')}
+            ${numField('TOV','tov')}${numField('FGM','fgm')}${numField('FGA','fga')}${numField('3PM','tpm')}${numField('3PA','tpa')}${numField('FTM','ftm')}${numField('FTA','fta')}
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save Season</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveSeason(ev, id) {
+      ev.preventDefault();
+      const obj = {
+        id: id || 's_' + Date.now(),
+        eraId: document.getElementById('s-era').value,
+        name: document.getElementById('s-name').value.trim(),
+        team: document.getElementById('s-team').value.trim(),
+        type: document.getElementById('s-type').value,
+        gp: +document.getElementById('s-gp').value||0, pts: +document.getElementById('s-pts').value||0,
+        reb: +document.getElementById('s-reb').value||0, ast: +document.getElementById('s-ast').value||0,
+        stl: +document.getElementById('s-stl').value||0, blk: +document.getElementById('s-blk').value||0,
+        tov: +document.getElementById('s-tov').value||0, fgm: +document.getElementById('s-fgm').value||0,
+        fga: +document.getElementById('s-fga').value||0, tpm: +document.getElementById('s-tpm').value||0,
+        tpa: +document.getElementById('s-tpa').value||0, ftm: +document.getElementById('s-ftm').value||0,
+        fta: +document.getElementById('s-fta').value||0
+      };
+      if (id) state.seasons = state.seasons.map(x => x.id === id ? obj : x);
+      else state.seasons.push(obj);
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteSeason(id) {
+      if (!confirm('Delete this season?')) return;
+      state.seasons = state.seasons.filter(x => x.id !== id);
+      saveAll(); renderAll();
+    }
+
+    // ====== 4. SPLIT STATS (ALL-TIME CAREER + BY SEASON TAB) ======
+    function renderSplits() {
+      const tabsEl = document.getElementById('split-season-tabs');
+      const contentEl = document.getElementById('split-season-content');
+
+      const allTimePill = `
+        <button onclick="selectSplitSeason('${ALL_TIME_ID}')" class="season-pill-alltime ${activeSplitSeasonId===ALL_TIME_ID?'active':'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'} px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
+          <span>&#127942;</span> All-Time Career Splits
+        </button>
+        <span class="h-5 w-px bg-slate-700 mx-1"></span>
+      `;
+
+      const seasonPills = state.splitSeasons.map(s => `
+        <button onclick="selectSplitSeason('${s.id}')" class="season-pill ${s.id===activeSplitSeasonId?'active':'bg-slate-800 text-slate-300 hover:bg-slate-700'} px-3.5 py-1.5 rounded-lg text-xs transition">${s.name}</button>
+      `).join('');
+
+      tabsEl.innerHTML = allTimePill + (seasonPills || `<span class="text-xs text-slate-400 px-2">No season tabs yet. Click "+ Add Season Tab" to start.</span>`);
+
+      const isAllTime = activeSplitSeasonId === ALL_TIME_ID || !state.splitSeasons.some(s => s.id === activeSplitSeasonId);
+      const activeData = isAllTime
+        ? computeAllTimeSplits()
+        : state.splitSeasons.find(s => s.id === activeSplitSeasonId).data;
+      const activeSeasonObj = isAllTime ? null : state.splitSeasons.find(s => s.id === activeSplitSeasonId);
+
+      const bannerHtml = isAllTime
+        ? `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3">
+            <div>
+              <h3 class="font-bold text-emerald-300 flex items-center gap-2">&#127942; All-Time Career Splits (Auto-Aggregated)</h3>
+              <p class="text-xs text-slate-300">Read-only totals, true per-game averages, and GP-weighted shooting percentages across all <strong>${state.splitSeasons.length}</strong> season tab(s). Updates automatically whenever you edit any season.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">LIVE CAREER TOTALS</span>
+          </div>
+        `
+        : `
+          <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-4 py-3">
+            <div>
+              <h3 class="font-bold text-white">${activeSeasonObj.name} — Split Breakdown</h3>
+              <p class="text-xs text-slate-400">Click "Edit" on any row to update counting totals or direct 2K percentages (.521 or 52.1).</p>
+            </div>
+            <button onclick="deleteSplitSeason('${activeSeasonObj.id}')" class="px-3 py-1.5 text-xs rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400">Delete This Season Tab</button>
+          </div>
+        `;
+
+      contentEl.innerHTML = bannerHtml + SPLIT_GROUPS.map(g => {
+        const rowsHtml = g.labels.map(lbl => {
+          const r = (activeData[g.id] && activeData[g.id][lbl]) ? activeData[g.id][lbl] : blankStatRow();
+          const hasData = r.gp > 0;
+          const displayLabel = g.id === 'teams' ? `${renderTeamBadge(lbl)}${lbl}` : lbl;
+          const fgp = resolveRowPct(r, 'fgPct', 'fgm', 'fga');
+          const tpp = resolveRowPct(r, 'tpPct', 'tpm', 'tpa');
+          const ftp = resolveRowPct(r, 'ftPct', 'ftm', 'fta');
+          return `
+            <tr class="hover:bg-slate-800/40 ${hasData ? '' : 'text-slate-500'}">
+              <td class="px-3 py-2 font-medium ${hasData ? 'text-white' : 'text-slate-400'}">${displayLabel}</td>
+              <td class="px-2 py-2 text-right">${r.gp}</td>
+              <td class="px-2 py-2 text-right">${r.w}-${r.l}</td>
+              <td class="px-2 py-2 text-right font-semibold ${hasData ? (isAllTime ? 'text-emerald-400' : 'text-brand-400') : ''}">${avg(r.pts, r.gp)}</td>
+              <td class="px-2 py-2 text-right">${avg(r.reb, r.gp)}</td>
+              <td class="px-2 py-2 text-right">${avg(r.ast, r.gp)}</td>
+              <td class="px-2 py-2 text-right">${avg(r.stl, r.gp)}</td>
+              <td class="px-2 py-2 text-right">${avg(r.blk, r.gp)}</td>
+              <td class="px-2 py-2 text-right">${formatDirectPct(fgp)}</td>
+              <td class="px-2 py-2 text-right">${formatDirectPct(tpp)}</td>
+              <td class="px-2 py-2 text-right">${formatDirectPct(ftp)}</td>
+              ${isAllTime
+                ? ''
+                : `<td class="px-3 py-2 text-right"><button onclick="openEditSplitRow('${activeSeasonObj.id}', '${g.id}', '${lbl.replace(/'/g, "\\'")}')" class="px-2.5 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-brand-500 hover:text-slate-950 text-slate-200 transition">Edit</button></td>`
+              }
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-900 border ${isAllTime ? 'border-emerald-500/20' : 'border-slate-800'} rounded-xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+              <h4 class="text-sm font-bold ${isAllTime ? 'text-emerald-400' : 'text-brand-400'} uppercase tracking-wider">${g.title}</h4>
+              <span class="text-[11px] text-slate-500">${g.labels.length} rows</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="text-slate-400 border-b border-slate-800/80 bg-slate-900/50">
+                  <tr>
+                    <th class="px-3 py-2">Split</th>
+                    <th class="px-2 py-2 text-right">GP</th>
+                    <th class="px-2 py-2 text-right">W-L</th>
+                    <th class="px-2 py-2 text-right">PPG</th>
+                    <th class="px-2 py-2 text-right">RPG</th>
+                    <th class="px-2 py-2 text-right">APG</th>
+                    <th class="px-2 py-2 text-right">SPG</th>
+                    <th class="px-2 py-2 text-right">BPG</th>
+                    <th class="px-2 py-2 text-right">FG%</th>
+                    <th class="px-2 py-2 text-right">3PT%</th>
+                    <th class="px-2 py-2 text-right">FT%</th>
+                    ${isAllTime ? '' : '<th class="px-3 py-2 text-right">Action</th>'}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50">${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectSplitSeason(id) { activeSplitSeasonId = id; renderSplits(); }
+
+    function openAddSplitSeasonModal() {
+      openModal('Add New Split Season Tab', `
+        <form onsubmit="addSplitSeason(event)" class="space-y-4 text-sm">
+          <div>
+            <label class="text-xs text-slate-400">Season Name (e.g., "2K14 - 2013-14" or "2K18 - Year 1")</label>
+            <input id="new-split-season-name" required placeholder="2K15 - 2014-15" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/>
+          </div>
+          <p class="text-xs text-slate-400">Automatically generates rows for Home/Away, Wins/Losses, Before/After All-Star Break, Starter/Bench, Oct–Apr, and all 30 NBA teams.</p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Create Season Tab</button>
+          </div>
+        </form>
+      `);
+    }
+    function addSplitSeason(ev) {
+      ev.preventDefault();
+      const name = document.getElementById('new-split-season-name').value.trim();
+      if (!name) return;
+      const newSeason = createBlankSplitSeason(name);
+      state.splitSeasons.push(newSeason);
+      activeSplitSeasonId = newSeason.id;
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteSplitSeason(id) {
+      if (!confirm('Delete this entire season split tab and all its entries?')) return;
+      state.splitSeasons = state.splitSeasons.filter(s => s.id !== id);
+      activeSplitSeasonId = ALL_TIME_ID;
+      saveAll(); renderAll();
+    }
+    function openEditSplitRow(seasonId, groupId, label) {
+      const season = state.splitSeasons.find(s => s.id === seasonId);
+      const r = season.data[groupId][label] || blankStatRow();
+      const fgp = resolveRowPct(r, 'fgPct', 'fgm', 'fga');
+      const tpp = resolveRowPct(r, 'tpPct', 'tpm', 'tpa');
+      const ftp = resolveRowPct(r, 'ftPct', 'ftm', 'fta');
+      const fld = (lbl, key) => `<div><label class="text-[11px] text-slate-400">${lbl}</label><input id="sp-${key}" type="number" value="${r[key]||0}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>`;
+      openModal(`Edit Split: ${label} (${season.name})`, `
+        <form onsubmit="saveSplitRow(event, '${seasonId}', '${groupId}', '${label.replace(/'/g, "\\'")}')" class="space-y-4">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            ${fld('GP','gp')}${fld('Wins','w')}${fld('Losses','l')}${fld('PTS','pts')}${fld('REB','reb')}
+            ${fld('AST','ast')}${fld('STL','stl')}${fld('BLK','blk')}${fld('TOV','tov')}
+          </div>
+          <div class="pt-3 border-t border-slate-800">
+            <p class="text-[11px] text-brand-400 font-semibold mb-2">Direct 2K Percentages (enter .521 or 52.1)</p>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label class="text-[11px] text-slate-400">FG%</label><input id="sp-fgPct" type="text" inputmode="decimal" value="${fgp || ''}" placeholder=".521 or 52.1" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>
+              <div><label class="text-[11px] text-slate-400">3PT%</label><input id="sp-tpPct" type="text" inputmode="decimal" value="${tpp || ''}" placeholder=".488 or 48.8" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>
+              <div><label class="text-[11px] text-slate-400">FT%</label><input id="sp-ftPct" type="text" inputmode="decimal" value="${ftp || ''}" placeholder=".737 or 73.7" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save Split</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveSplitRow(ev, seasonId, groupId, label) {
+      ev.preventDefault();
+      const season = state.splitSeasons.find(s => s.id === seasonId);
+      season.data[groupId][label] = {
+        gp: +document.getElementById('sp-gp').value||0, w: +document.getElementById('sp-w').value||0, l: +document.getElementById('sp-l').value||0,
+        pts: +document.getElementById('sp-pts').value||0, reb: +document.getElementById('sp-reb').value||0, ast: +document.getElementById('sp-ast').value||0,
+        stl: +document.getElementById('sp-stl').value||0, blk: +document.getElementById('sp-blk').value||0, tov: +document.getElementById('sp-tov').value||0,
+        fgPct: normalizePct(document.getElementById('sp-fgPct').value),
+        tpPct: normalizePct(document.getElementById('sp-tpPct').value),
+        ftPct: normalizePct(document.getElementById('sp-ftPct').value)
+      };
+      closeModal(); saveAll(); renderSplits();
+    }
+
+    // ====== 5. MATCHUPS ======
+    function renderMatchups() {
+      const f = document.getElementById('filter-matchup-type').value;
+      const list = f === 'All' ? state.matchups : state.matchups.filter(m => m.type === f);
+      document.getElementById('matchups-tbody').innerHTML = list.map(m => {
+        const era = state.eras.find(e => e.id === m.eraId)?.title || m.eraId;
+        const opp = m.type === 'Team' ? `${renderTeamBadge(m.opponent)}${m.opponent}` : `<span class="text-amber-300 font-semibold">&#11088; ${m.opponent}</span>`;
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-3 py-2.5 text-xs text-slate-400">${era}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800">${m.type}</span></td>
+            <td class="px-3 py-2.5">${opp}</td>
+            <td class="px-3 py-2.5">${m.wl}</td>
+            <td class="px-3 py-2.5 text-right">${m.gp}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-brand-400">${avg(m.pts,m.gp)}</td>
+            <td class="px-3 py-2.5 text-right">${avg(m.reb,m.gp)}</td>
+            <td class="px-3 py-2.5 text-right">${avg(m.ast,m.gp)}</td>
+            <td class="px-3 py-2.5 text-right">${pct(m.fgm,m.fga)}</td>
+            <td class="px-3 py-2.5 text-right">${pct(m.tpm,m.tpa)}</td>
+            <td class="px-3 py-2.5 text-xs text-slate-400 max-w-[180px] truncate">${m.notes||''}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button onclick="openMatchupModal('${m.id}')" class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">Edit</button>
+              <button onclick="deleteMatchup('${m.id}')" class="px-2 py-1 text-xs rounded bg-red-500/15 text-red-400">Del</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+    function openMatchupModal(id = null) {
+      const m = id ? state.matchups.find(x => x.id === id) : { eraId: state.eras[0]?.id||'', type:'Team', opponent:'', wl:'', gp:0, pts:0, reb:0, ast:0, fgm:0, fga:0, tpm:0, tpa:0, notes:'' };
+      const eraOpts = state.eras.map(e => `<option value="${e.id}" ${m.eraId===e.id?'selected':''}>${e.title}</option>`).join('');
+      const nf = (l, k) => `<div><label class="text-[11px] text-slate-400">${l}</label><input id="m-${k}" type="number" value="${m[k]||0}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-xs"/></div>`;
+      openModal(id ? 'Edit Matchup' : 'Add Matchup', `
+        <form onsubmit="saveMatchup(event, '${id||''}')" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400">Era</label><select id="m-era" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${eraOpts}</select></div>
+            <div><label class="text-xs text-slate-400">Type</label><select id="m-type" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"><option ${m.type==='Team'?'selected':''}>Team</option><option ${m.type==='Star'?'selected':''}>Star</option></select></div>
+            <div><label class="text-xs text-slate-400">Opponent</label><input id="m-opp" required list="nba-teams-list" value="${m.opponent}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+            <div><label class="text-xs text-slate-400">W-L Record</label><input id="m-wl" value="${m.wl}" placeholder="3-1" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+            ${nf('GP','gp')}${nf('PTS','pts')}${nf('REB','reb')}${nf('AST','ast')}${nf('FGM','fgm')}${nf('FGA','fga')}${nf('3PM','tpm')}${nf('3PA','tpa')}
+          </div>
+          <div><label class="text-xs text-slate-400">Notes</label><input id="m-notes" value="${m.notes||''}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save</button></div>
+        </form>
+      `);
+    }
+    function saveMatchup(ev, id) {
+      ev.preventDefault();
+      const obj = {
+        id: id || 'm_' + Date.now(), eraId: document.getElementById('m-era').value, type: document.getElementById('m-type').value,
+        opponent: document.getElementById('m-opp').value.trim(), wl: document.getElementById('m-wl').value.trim(),
+        gp: +document.getElementById('m-gp').value||0, pts: +document.getElementById('m-pts').value||0,
+        reb: +document.getElementById('m-reb').value||0, ast: +document.getElementById('m-ast').value||0,
+        fgm: +document.getElementById('m-fgm').value||0, fga: +document.getElementById('m-fga').value||0,
+        tpm: +document.getElementById('m-tpm').value||0, tpa: +document.getElementById('m-tpa').value||0,
+        notes: document.getElementById('m-notes').value.trim()
+      };
+      if (id) state.matchups = state.matchups.map(x => x.id === id ? obj : x);
+      else state.matchups.push(obj);
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteMatchup(id) {
+      if (!confirm('Delete this matchup?')) return;
+      state.matchups = state.matchups.filter(x => x.id !== id);
+      saveAll(); renderAll();
+    }
+
+    // ====== 6. PAST ROSTERS ======
+    function renderRosters() {
+      const sel = document.getElementById('filter-roster-era');
+      const cur = sel.value || 'All';
+      sel.innerHTML = `<option value="All">All Eras</option>` + state.eras.map(e => `<option value="${e.id}" ${cur===e.id?'selected':''}>${e.title}</option>`).join('');
+      const list = cur === 'All' ? state.rosters : state.rosters.filter(r => r.eraId === cur);
+      document.getElementById('rosters-tbody').innerHTML = list.map(r => {
+        const era = state.eras.find(e => e.id === r.eraId)?.title || r.eraId;
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-3 py-2.5 text-xs text-slate-400">${era}</td>
+            <td class="px-3 py-2.5">${renderTeamBadge(r.team)}${r.team}</td>
+            <td class="px-3 py-2.5 font-semibold text-white">${r.player}</td>
+            <td class="px-3 py-2.5">${r.pos}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-brand-400">${r.ovr}</td>
+            <td class="px-3 py-2.5 text-xs">${r.role}</td>
+            <td class="px-3 py-2.5 text-right space-x-1">
+              <button onclick="openRosterModal('${r.id}')" class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">Edit</button>
+              <button onclick="deleteRoster('${r.id}')" class="px-2 py-1 text-xs rounded bg-red-500/15 text-red-400">Del</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+    function openRosterModal(id = null) {
+      const r = id ? state.rosters.find(x => x.id === id) : { eraId: state.eras[0]?.id||'', team:'', player:'', pos:'PG', ovr:80, role:'Starter' };
+      const eraOpts = state.eras.map(e => `<option value="${e.id}" ${r.eraId===e.id?'selected':''}>${e.title}</option>`).join('');
+      openModal(id ? 'Edit Roster Player' : 'Add Roster Player', `
+        <form onsubmit="saveRoster(event, '${id||''}')" class="grid grid-cols-2 gap-3 text-sm">
+          <div><label class="text-xs text-slate-400">Era</label><select id="r-era" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${eraOpts}</select></div>
+          <div><label class="text-xs text-slate-400">Team</label><input id="r-team" list="nba-teams-list" value="${r.team}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+          <div><label class="text-xs text-slate-400">Player Name</label><input id="r-player" required value="${r.player}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+          <div><label class="text-xs text-slate-400">Position</label><select id="r-pos" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${['PG','SG','SF','PF','C'].map(p=>`<option ${r.pos===p?'selected':''}>${p}</option>`).join('')}</select></div>
+          <div><label class="text-xs text-slate-400">OVR</label><input id="r-ovr" type="number" value="${r.ovr}" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs"/></div>
+          <div><label class="text-xs text-slate-400">Role</label><select id="r-role" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${['Starter','Sixth Man','Bench','Reserve'].map(x=>`<option ${r.role===x?'selected':''}>${x}</option>`).join('')}</select></div>
+          <div class="col-span-2 flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save</button></div>
+        </form>
+      `);
+    }
+    function saveRoster(ev, id) {
+      ev.preventDefault();
+      const obj = {
+        id: id || 'r_' + Date.now(), eraId: document.getElementById('r-era').value, team: document.getElementById('r-team').value.trim(),
+        player: document.getElementById('r-player').value.trim(), pos: document.getElementById('r-pos').value,
+        ovr: +document.getElementById('r-ovr').value||0, role: document.getElementById('r-role').value
+      };
+      if (id) state.rosters = state.rosters.map(x => x.id === id ? obj : x);
+      else state.rosters.push(obj);
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteRoster(id) {
+      if (!confirm('Remove this player?')) return;
+      state.rosters = state.rosters.filter(x => x.id !== id);
+      saveAll(); renderAll();
+    }
+
+    // ====== 7. ACCOLADES ======
+    function renderAccolades() {
+      document.getElementById('accolades-grid').innerHTML = state.accolades.map(a => {
+        const era = state.eras.find(e => e.id === a.eraId)?.title || a.eraId;
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-brand-500/20 text-brand-400">${a.category}</span>
+              <h3 class="text-base font-bold text-white mt-2">${a.title}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${era} &bull; ${a.year}</p>
+            </div>
+            <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-slate-800">
+              <button onclick="openAccoladeModal('${a.id}')" class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">Edit</button>
+              <button onclick="deleteAccolade('${a.id}')" class="px-2 py-1 text-xs rounded bg-red-500/15 text-red-400">Del</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function openAccoladeModal(id = null) {
+      const a = id ? state.accolades.find(x => x.id === id) : { eraId: state.eras[0]?.id||'', title:'', category:'Championship', year:'' };
+      const eraOpts = state.eras.map(e => `<option value="${e.id}" ${a.eraId===e.id?'selected':''}>${e.title}</option>`).join('');
+      const cats = ['Championship','MVP','Finals MVP','All-NBA','All-Star','Endorsement','Record'];
+      openModal(id ? 'Edit Accolade' : 'Add Accolade', `
+        <form onsubmit="saveAccolade(event, '${id||''}')" class="space-y-3 text-sm">
+          <div><label class="text-xs text-slate-400">Award Title</label><input id="a-title" required value="${a.title}" placeholder="2017 Finals MVP" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400">Era</label><select id="a-era" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${eraOpts}</select></div>
+            <div><label class="text-xs text-slate-400">Category</label><select id="a-cat" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-white text-xs">${cats.map(c=>`<option ${a.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="text-xs text-slate-400">Season Year</label><input id="a-year" value="${a.year}" placeholder="2016-17" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"/></div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-lg bg-slate-800">Cancel</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-brand-500 text-slate-950">Save</button></div>
+        </form>
+      `);
+    }
+    function saveAccolade(ev, id) {
+      ev.preventDefault();
+      const obj = { id: id || 'a_' + Date.now(), eraId: document.getElementById('a-era').value, title: document.getElementById('a-title').value.trim(), category: document.getElementById('a-cat').value, year: document.getElementById('a-year').value.trim() };
+      if (id) state.accolades = state.accolades.map(x => x.id === id ? obj : x);
+      else state.accolades.push(obj);
+      closeModal(); saveAll(); renderAll();
+    }
+    function deleteAccolade(id) {
+      if (!confirm('Delete this accolade?')) return;
+      state.accolades = state.accolades.filter(x => x.id !== id);
+      saveAll(); renderAll();
+    }
+
+    // ====== EXPORT / IMPORT ======
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `myplayer-career-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Exported JSON backup!');
+    }
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.eras) {
+            state = parsed;
+            if (!state.splitSeasons || !state.splitSeasons.length) state.splitSeasons = initSampleSplits();
+            activeSplitSeasonId = ALL_TIME_ID;
+            saveAll(true); renderAll();
+          } else showToast('Invalid JSON backup file.', true);
+        } catch (err) { showToast('Could not parse JSON file.', true); }
+      };
+      reader.readAsText(file);
+    }
+
+    // ====== INIT ======
+    document.getElementById('nba-teams-list').innerHTML = NBA_TEAMS.map(t => `<option value="${t.name}">`).join('');
+    loadLocal();
+    renderAll();
+  </script>
+</body>
+</html>
